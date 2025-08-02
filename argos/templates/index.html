@@ -1,0 +1,29 @@
+{% load static %}
+{% load partials %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% include 'partials/_head.html' %}
+</head>
+<body class="bg-background font-geist-sans text-foreground antialiased vsc-initialized">
+    <div class="uk-container uk-container-xlarge uk-margin-medium-top rounded-lg border border-border shadow-lg">
+        {% include 'partials/_page_header.html' %}
+        <div class="h-[700px] gap-x-6 px-8 py-6 overflow-hidden" style="overflow-y:scroll;">
+          <ul uk-tab="animation: uk-animation-fade" class="uk-tab-alt">
+            <li class="uk-active"><a href="#">Watch the Video</a></li>
+            <li class=""><a href="#">Extract the Watermark</a></li>
+          </ul>
+          <ul class="uk-switcher mt-5">
+            <li>
+              {% include 'partials/_video_section.html' with video_info=video_info %}
+            </li>
+            <li>
+              {% include 'partials/_upload_section.html' %}
+            </li>
+          </ul>
+        </div>
+        {% include 'partials/_sidebar_login.html' with authentication_form=authentication_form %}
+    </div>
+    {% include 'partials/_modal_demo_warning.html'%}
+</body>
+</html>

@@ -1,0 +1,35 @@
+<div id="offcanvas-overlay-login" uk-offcanvas="overlay: true">
+    <div class="uk-offcanvas-bar uk-padding">
+        <div class="uk-margin-large-top"></div>
+        <button class="uk-offcanvas-close" type="button" uk-close></button>
+
+
+        <h3 class="text-2xl font-semibold tracking-tight mb-2">
+            Login
+             </h3>
+
+        {% include 'partials/_login_form.html' %}
+        
+        {% if not user.is_authenticated %}
+            <p class="text-sm text-muted-foreground uk-text-center">
+            </p>
+        {% endif %}
+
+        <!--     <script>
+        const loginButton = document.getElementById("login-button");
+        const userLoginInput = document.getElementById("user-login");
+
+        loginButton.addEventListener("click", function() {
+        const username = userLoginInput.value;
+        const welcomeText = document.createElement("p");
+        welcomeText.innerText = `Welcome, ${username}`;
+        welcomeText.classList.add("uk-text-lead");
+
+        loginButton.parentNode.replaceChild(welcomeText, loginButton);
+        UIkit.offcanvas("#offcanvas-overlay-login").hide();
+
+        insertVideo();
+        });
+    </script> -->
+    </div>
+</div>

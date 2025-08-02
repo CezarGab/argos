@@ -1,0 +1,135 @@
+<!-- Extract the Watermark -->
+<div class="js-upload uk-placeholder uk-text-center">
+<span uk-icon="icon: cloud-upload"></span>
+<span class="uk-text-middle">Attach the watermaked video by dropping them here or</span>
+<div uk-form-custom>
+    <input type="file" />
+    <span class="uk-link">selecting one</span>
+</div>
+</div>
+
+<progress
+id="js-progressbar"
+class="uk-progress"
+value="0"
+max="100"
+hidden
+></progress>
+
+<script>
+var bar = document.getElementById("js-progressbar");
+
+UIkit.upload(".js-upload", {
+    url: window.location.origin + "/api/watermark_detection",
+    multiple: true,
+    allow: '*.(mp4|avi)',
+    name: 'file',
+    beforeSend: function (environment) {
+        document.getElementById("card-loading-spinner").removeAttribute("hidden");
+        environment.headers = {
+            "X-CSRFToken": "{{ csrf_token }}"
+        };
+    },
+    beforeAll: function () {
+    },
+    load: function () {
+    },
+    error: function (e) {
+        document.getElementById("card-loading-spinner").setAttribute("hidden", "hidden");
+        if (e.status === 403 | e.status==401) {
+            UIkit.modal.alert("Access Forbidden: You do not have permission to upload this file. Please check your permissions and if you are logged in.");
+        } else if (e.status === 400) {
+            UIkit.modal.alert("Bad Request: The file you are trying to upload is not a video file or is not supported. Please check the file type and try again.");
+        } else if (e.status === 500) {
+            UIkit.modal.alert("Internal Server Error: An error occurred while processing the video. Please try again later.");
+        } else if (e.status == 422) {
+            UIkit.modal.alert("Unable to detect user fingerprint in this video. Please check if it is a video originated from Argos and try again.");
+        }
+        else {
+            UIkit.modal.alert("Error " + e.status + ": " + e.response);
+        }
+    },
+    complete: function () {
+    },
+
+    loadStart: function (e) {
+        bar.removeAttribute("hidden");
+        bar.max = e.total;
+        bar.value = e.loaded;
+    },
+
+    progress: function (e) {
+        bar.max = e.total;
+        bar.value = e.loaded;
+    },
+
+    loadEnd: function (e) {
+        bar.max = e.total;
+        bar.value = e.loaded;
+    },
+
+    completeAll: function (xhr) {
+        bar.setAttribute("hidden", "hidden");
+        document.getElementById("card-loading-spinner").setAttribute("hidden", "hidden");
+        console.log(xhr)
+        if (xhr.status == 200 ){
+            response = JSON.parse(xhr.response);
+            document.getElementById("extraction-result-text-box").innerText = response.output_log;
+            document.getElementById("card-detected-user").classList.add("uk-animation-scale-up");
+            document.getElementById("detected-user-name").innerText = response.detected_user.first_name + " " + response.detected_user.last_name;
+            document.getElementById("detected-user-email").innerText = response.detected_user.email;
+            document.getElementById("detected-user-last-access").innerText = response.detected_user.email;
+            document.getElementById("card-detected-user").classList.remove("uk-invisible");
+            //document.getElementById("detected-user-id").value = response.detected_user.id;
+
+            document.getElementById("form_deactivate_user_access").setAttribute("hx-post", "/api/toggle_user_access/?user_id=" + response.detected_user.id + "&grant_access=0");
+            htmx.process(htmx.find('#form_deactivate_user_access'))
+
+        }
+    
+    },
+});
+</script>
+
+<h3 class="uk-heading-line uk-margin uk-text-center">
+<span uk-icon="arrow-down" class="uk-text-muted"></span>
+</h3>
+
+<div class="uk-panel uk-panel-scrollable">
+<p id="extraction-result-text-box"><span class="uk-text-muted">As soon as it is done, the output log of the extraction process will be displayed here.</span></p>
+</div>
+
+<div hidden class="uk-card uk-card-secondary mt-5 uk-height-small" id="card-loading-spinner">
+    <div class="uk-position-center" uk-spinner></div>
+</div>
+
+<div class="uk-card uk-card-secondary mt-5 uk-invisible" id="card-detected-user">
+    <div class="uk-card-header">
+        <h3 class="font-semibold leading-none tracking-tight">
+            <div class="flex items-center gap-x-2">
+                <span uk-icon="icon: warning" class="uk-text-danger"></span> Responsible user detected
+            </div>
+        </h3>
+        <p class="mt-1.5 text-sm text-muted-foreground">
+            You can block this user from accessing the platform.
+        </p>
+    </div>
+    <div class="uk-card-body space-y-6">
+        <div class="flex items-center space-x-4"> <span
+                class="relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full bg-accent"> <img
+                    class="aspect-square h-full w-full" src="https://api.dicebear.com/8.x/lorelei/svg?seed=Sofia Davis">
+            </span>
+            <div class="flex-1">
+                <p class="text-sm font-medium leading-none" id="detected-user-name">Placeholder - Name</p>
+                <p class="text-sm text-muted-foreground" id="detected-user-email">placeholder - email</p>
+                <p class="text-sm text-muted-foreground">Last access: <span id="detected-user-last-access"></span></p>
+            </div> 
+            
+
+            <form id="form_deactivate_user_access" hx-post="/api/toggle_user_access/" hx-confirm="Are you sure you wish to deactivate this account?">
+                {% csrf_token %}
+                <button class="uk-button uk-button-danger" type="submit">Block access</button>
+            </form>
+        </div>
+    </div>
+</div>

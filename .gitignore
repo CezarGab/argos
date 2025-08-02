@@ -1,0 +1,6 @@
+argos/__pycache__/
+.venv-argos-plus-offmark/
+.vscode/
+venv/
+DEV_NOTES.md
+.secrets/
